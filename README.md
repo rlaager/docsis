@@ -78,4 +78,4 @@ There are compilation problems on old gcc variants, you should get an error simi
 
 If you want to encode as string something similar to ""value"" you need to escape the extra characters. Config file value should look like "\"value\"".
 
-Backslashes are otherwise treated literally, so values such as the Windows path `"cisco\cm-v2.0.0.bin"` are preserved as-is. The only escape sequence recognized inside a string is `\"` for an embedded double quote; as a result, a backslash immediately before the closing quote is read as an escaped quote, and a string cannot end with a literal backslash.
+Backslashes are otherwise treated literally, so values such as the Windows path `"cisco\cm-v2.0.0.bin"` are preserved as-is. The only escape sequence recognized inside a string is `\"` for an embedded double quote; there is no `\\` escape, so doubling a backslash produces two backslashes, not one. As a result, a backslash immediately before the closing quote is read as an escaped quote, and a string cannot end with a literal backslash.
