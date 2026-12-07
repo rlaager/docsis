@@ -1,0 +1,8 @@
+Main 
+{
+	NetworkAccess 1;
+	ManufacturerCVCChain 0xaabbccdd;
+	CoSignerCVCChain 0x11223344;
+	ManufacturerCVCChain 0xdeadbeefcafebabe;
+	CoSignerCVCChain 0x0102030405060708;
+}
