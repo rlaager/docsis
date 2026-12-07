@@ -91,3 +91,58 @@ do
   fi
   rm $TEST*.new
 done
+
+# PacketCable 2.0 (PC20) dialplan regression tests.
+#
+# Encoding with "-dialplan" appends the contents of the external dialplan.txt
+# file; decoding extracts it again to dialplan_output.txt.  Cover the three
+# size encodings the code special-cases: <= 0x69, 0x69..0x7f and > 0x7f (the
+# last one also covering the > 234 byte overflow regression).  See issue #26.
+PC20_TEST=PacketCable_PC20_Dialplan
+for f in $PC20_TEST*.dialplan
+do
+  TEST=$(echo $f | cut -f1 -d.)
+  cp $f dialplan.txt
+  $DOCSIS -dialplan -e $PC20_TEST.txt $KEYFILE $TEST.cm.new > $TEST.log 2>&1
+  if [ ! -f $TEST.cm.new ]; then
+    echo "Test $TEST failed to create CM file.";
+    if [ $ALLOW_FAILED = FALSE ]; then
+      exit -1;
+    fi
+  fi
+  MD5SUM_1=$($MD5 $TEST.cm)
+  MD5SUM_1_array=($MD5SUM_1)
+  MD5SUM_2=$($MD5 $TEST.cm.new)
+  MD5SUM_2_array=($MD5SUM_2)
+  if [ "${MD5SUM_1_array[0]}" != "${MD5SUM_2_array[0]}" ]; then
+    echo "Test $TEST created a wrong CM file.";
+    if [ $ALLOW_FAILED = FALSE ]; then
+      exit -1;
+    fi
+  fi
+  $DOCSIS -d $TEST.cm.new > $TEST.conf.new
+  if [ ! -f $TEST.conf.new ]; then
+    echo "Test $TEST failed to create a conf file.";
+    if [ $ALLOW_FAILED = FALSE ]; then
+      exit -1;
+    fi
+  fi
+  MD5SUM_1=$($MD5 $TEST.conf)
+  MD5SUM_1_array=($MD5SUM_1)
+  MD5SUM_2=$($MD5 $TEST.conf.new)
+  MD5SUM_2_array=($MD5SUM_2)
+  if [ "${MD5SUM_1_array[0]}" != "${MD5SUM_2_array[0]}" ]; then
+    echo "Test $TEST created a wrong CONF file.";
+    if [ $ALLOW_FAILED = FALSE ]; then
+      exit -1;
+    fi
+  fi
+  if ! cmp -s $f dialplan_output.txt; then
+    echo "Test $TEST extracted a wrong dialplan.";
+    if [ $ALLOW_FAILED = FALSE ]; then
+      exit -1;
+    fi
+  fi
+  rm -f $TEST.cm.new $TEST.conf.new $TEST.log
+done
+rm -f dialplan.txt dialplan_output.txt
