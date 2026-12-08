@@ -1,0 +1,78 @@
+name: Cygwin
+
+on:
+  push:
+    branches:
+      - issue-42-wip
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Cygwin build and tests
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: D:\cygwin\bin\bash.exe --noprofile --norc -o igncr -eo pipefail '{0}'
+
+    steps:
+      - name: Configure git line endings
+        shell: pwsh
+        run: git config --global core.autocrlf input
+
+      - uses: actions/checkout@v4
+
+      - name: Install Cygwin
+        uses: cygwin/cygwin-install-action@v7
+        with:
+          packages: |
+            gcc-core
+            make
+            binutils
+            autoconf
+            automake
+            libtool
+            flex
+            bison
+            gettext-devel
+            libglib2.0-devel
+            pkg-config
+            git
+            net-snmp-devel
+            net-snmp-libs
+
+      - name: Tool versions
+        run: |
+          export PATH=/usr/bin:$(cygpath "${SYSTEMROOT}")/system32
+          gcc --version | head -1
+          make --version | head -1
+          flex --version
+          bison --version | head -1
+          command -v glib-gettextize
+          net-snmp-config --version
+
+      - name: Build
+        run: |
+          export PATH=/usr/bin:$(cygpath "${SYSTEMROOT}")/system32
+          cd "$(cygpath "${GITHUB_WORKSPACE}")"
+          ./autogen.sh
+          make
+
+      - name: Tests
+        continue-on-error: true
+        run: |
+          export PATH=/usr/bin:$(cygpath "${SYSTEMROOT}")/system32
+          cd "$(cygpath "${GITHUB_WORKSPACE}")/tests"
+          MIBDIRS="$(cygpath -u "${GITHUB_WORKSPACE}")/mibs:/usr/share/snmp/mibs:/usr/share/snmp/mibs/ietf" MIBS=ALL \
+            ./RunTests.sh --allow-failed=TRUE
+
+      - name: Upload config.log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: config-log
+          path: config.log
+          if-no-files-found: ignore
