@@ -1,0 +1,8 @@
+Main 
+{
+NetworkAccess 1;
+ManufacturerCVCChainFile "mfgcvcchain.p7b";
+CoSignerCVCChainFile "cosignercvcchain.p7b";
+ManufacturerCVCChain 0xaabbccdd;
+CoSignerCVCChain 0x11223344;
+}
