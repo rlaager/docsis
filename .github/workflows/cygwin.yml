@@ -45,6 +45,7 @@ jobs:
             net-snmp-devel
             net-snmp-libs
             net-snmp-utils
+            libssl-devel
 
       - name: Tool versions
         run: |
