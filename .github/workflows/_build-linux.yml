@@ -41,7 +41,7 @@ jobs:
         run: |
           cd tests
           MIBDIRS="$PWD/../mibs:$PWD/../mibs/ietf" MIBS=ALL \
-            ./RunTests.sh --allow-failed=TRUE
+            ./RunTests.sh
 
       - name: Upload config.log
         if: always()
