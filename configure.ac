@@ -205,6 +205,9 @@ if test "x$GCC" = "xyes"; then
 	case $host in
         *cygwin*)
                 CFLAGS="$CFLAGS -fno-stack-protector"
+                dnl libtool's generated lt_fatal() lacks noreturn; silence the
+                dnl suggestion warning it triggers (issue #42).
+                CFLAGS="$CFLAGS -Wno-suggest-attribute=noreturn"
                 ;;
         esac
 
