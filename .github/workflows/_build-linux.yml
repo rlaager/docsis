@@ -1,0 +1,52 @@
+name: Build (Linux)
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential autoconf automake libtool flex bison \
+            libsnmp-dev libglib2.0-dev libfl-dev pkg-config libssl-dev gettext
+
+      - name: Tool versions
+        run: |
+          gcc --version | head -1
+          make --version | head -1
+          flex --version
+          bison --version | head -1
+          net-snmp-config --version
+
+      - name: Build
+        run: |
+          ./autogen.sh
+          make -j"$(nproc)"
+
+      - name: Tests
+        run: |
+          cd tests
+          MIBDIRS="$PWD/../mibs:/usr/share/snmp/mibs:/usr/share/snmp/mibs/ietf" MIBS=ALL \
+            ./RunTests.sh --allow-failed=TRUE
+
+      - name: Upload config.log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: config-log-${{ inputs.runner }}
+          path: config.log
+          if-no-files-found: ignore
