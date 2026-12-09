@@ -418,11 +418,7 @@ line );
   return tlvbuf;
 }
 
-/* Given symbol name and a strings that represents a filename
-** creates a TLV encoding from the raw data in the file.
-** If the file is longer than 255, it is split into "parts" of
-** 255 octets max.
-*/
+/* Encode the file as consecutive TLVs, each with up to 254 payload octets. */
 struct tlv *
 create_external_file_tlv ( struct symbol_entry *sym_ptr,
                                  union t_val *value )
@@ -437,13 +433,7 @@ create_external_file_tlv ( struct symbol_entry *sym_ptr,
 	exit (-5);
   }
 
-  while ( !feof(ext_file) ) {
- 	if (! (read_len = fread (read_buffer, 1, 254, ext_file)) ) {
-	  fprintf (stderr, "Error reading data from %s\n", value->strval) ;
-  	  fclose (ext_file);
-	  exit(-5);
-  	}
-
+  while ( (read_len = fread (read_buffer, 1, 254, ext_file)) > 0 ) {
 	new_tlvbuf = (struct tlv *) malloc (sizeof(struct tlv));
   	TLVINIT(new_tlvbuf);
 	if (first_tlvbuf == NULL) first_tlvbuf = new_tlvbuf;
@@ -455,7 +445,16 @@ create_external_file_tlv ( struct symbol_entry *sym_ptr,
 	if(old_tlvbuf) old_tlvbuf->next_sibling = new_tlvbuf;
 	old_tlvbuf = new_tlvbuf;
   }
+  if (ferror (ext_file)) {
+	fprintf (stderr, "Error reading data from %s at line %d\n", value->strval, line);
+	fclose (ext_file);
+	exit(-5);
+  }
   fclose (ext_file);
+  if (first_tlvbuf == NULL) {
+	fprintf (stderr, "Error: external file %s is empty, line %d\n", value->strval, line);
+	exit(-5);
+  }
   return first_tlvbuf;
 }
 

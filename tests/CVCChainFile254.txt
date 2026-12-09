@@ -1,0 +1,5 @@
+Main 
+{
+	NetworkAccess 1;
+	ManufacturerCVCChainFile "cvcchain254.p7b";
+}
