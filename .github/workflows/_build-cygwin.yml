@@ -67,7 +67,7 @@ jobs:
         run: |
           export PATH=/usr/bin:$(cygpath "${SYSTEMROOT}")/system32
           cd "$(cygpath "${GITHUB_WORKSPACE}")/tests"
-          MIBDIRS="$(cygpath -u "${GITHUB_WORKSPACE}")/mibs:/usr/share/snmp/mibs:/usr/share/snmp/mibs/ietf" MIBS=ALL \
+          MIBDIRS="$(cygpath -u "${GITHUB_WORKSPACE}")/mibs:$(cygpath -u "${GITHUB_WORKSPACE}")/mibs/ietf" MIBS=ALL \
             ./RunTests.sh --allow-failed=TRUE
 
       - name: Upload config.log

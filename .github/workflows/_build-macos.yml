@@ -45,7 +45,7 @@ jobs:
       - name: Tests
         run: |
           cd tests
-          MIBDIRS="$PWD/../mibs:$(brew --prefix net-snmp)/share/snmp/mibs" MIBS=ALL \
+          MIBDIRS="$PWD/../mibs:$PWD/../mibs/ietf" MIBS=ALL \
             ./RunTests.sh --allow-failed=TRUE
 
       - name: Upload config.log
