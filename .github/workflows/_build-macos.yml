@@ -6,6 +6,10 @@ on:
       runner:
         required: true
         type: string
+      ref:
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -16,6 +20,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Install dependencies
         run: |
