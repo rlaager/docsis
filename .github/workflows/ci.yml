@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - ubuntu-22.04
+          - ubuntu-24.04
+          - ubuntu-26.04
+          - ubuntu-22.04-arm
+          - ubuntu-24.04-arm
+          - ubuntu-26.04-arm
+          - ubuntu-latest
+    uses: ./.github/workflows/_build-linux.yml
+    with:
+      runner: ${{ matrix.runner }}
+
+  macos:
+    name: macOS (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - macos-15
+          - macos-26
+          - macos-15-intel
+          - macos-26-intel
+          - macos-latest
+    uses: ./.github/workflows/_build-macos.yml
+    with:
+      runner: ${{ matrix.runner }}
+
+  cygwin:
+    name: Cygwin (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - windows-2022
+          - windows-2025
+          - windows-11-arm
+          - windows-latest
+    uses: ./.github/workflows/_build-cygwin.yml
+    with:
+      runner: ${{ matrix.runner }}
