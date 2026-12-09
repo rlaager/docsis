@@ -1,5 +1,5 @@
 name: CI (PR dispatch)
-run-name: CI for PR #${{ inputs.pr }}
+run-name: "CI for PR #${{ inputs.pr }}"
 
 on:
   workflow_dispatch:
