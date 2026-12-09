@@ -1,0 +1,57 @@
+name: Build (macOS)
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          brew install autoconf automake libtool flex bison glib gettext net-snmp pkg-config
+          {
+            echo "$(brew --prefix net-snmp)/bin"
+            echo "$(brew --prefix flex)/bin"
+            echo "$(brew --prefix bison)/bin"
+            echo "$(brew --prefix glib)/bin"
+            echo "$(brew --prefix gettext)/bin"
+            echo "$(brew --prefix libtool)/bin"
+          } >> "$GITHUB_PATH"
+
+      - name: Tool versions
+        run: |
+          gcc --version | head -1
+          make --version | head -1
+          flex --version
+          bison --version | head -1
+          net-snmp-config --version
+
+      - name: Build
+        run: |
+          ./autogen.sh
+          make
+
+      - name: Tests
+        run: |
+          cd tests
+          MIBDIRS="$PWD/../mibs:$PWD/../mibs/ietf" MIBS=ALL \
+            ./RunTests.sh
+
+      - name: Upload config.log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: config-log-${{ inputs.runner }}
+          path: config.log
+          if-no-files-found: ignore
