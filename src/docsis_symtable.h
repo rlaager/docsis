@@ -1409,6 +1409,7 @@ symbol_type symtable[NUM_IDENTIFIERS] =  {
 { 516,    "MACAddressLearningHoldoffTimer",    2,      514,    (encode_uchar),          (decode_uchar),          0,           10            }, /* TLV 69.2 MULPIv3.0-I24 Annex C.1.2.18.2 */
 { 517,    "UpstreamAggregateServiceFlow",      70,     0,      (encode_nothing),        (decode_aggregate),      0,           0             }, /* TLV 70 MULPIv3.0-I24 Annex C.2.2.3 */
 { 518,    "UpstreamServiceFlowReference",      1,      517,    (encode_ushort),         (decode_ushort),         1,           65535         }, /* TLV 70.1 MULPIv3.0-I24 Annex C.2.2.5.1 */
+{ 1548,   "UpstreamAggregateServiceFlowReference", 36,   517,    (encode_ushort),         (decode_ushort),         1,           65535         }, /* TLV 70.36 MULPIv3.0-I24 Annex C.2.2.5.10 */
 { 519,    "ASFQoSProfileName",                 4,      517,    (encode_strzero),        (decode_strzero),        2,           16            }, /* TLV 70.4 MULPIv3.1-I25 Annex C.2.2.9.12 */
 { 1446,   "TrafficPriority",                   7,      517,    (encode_uchar),          (decode_uchar),          0,           7             }, /* TLV 70.7 MULPIv3.1-I25 Annex C.2.2.9.1 */
 { 1447,   "MaxRateSustained",                  8,      517,    (encode_uint),           (decode_uint),           0,           0             }, /* TLV 70.8 MULPIv3.1-I25 Annex C.2.2.9.2.1 */
@@ -1434,6 +1435,7 @@ symbol_type symtable[NUM_IDENTIFIERS] =  {
 { 1466,   "QPDrainRateExponent",               10,     1457,   (encode_uchar),          (decode_uchar),          0,           0             }, /* TLV 70.42.10 MULPIv3.1-I25 Annex C.2.2.9.17.10 */
 { 521,    "DownstreamAggregateServiceFlow",    71,     0,      (encode_nothing),        (decode_aggregate),      0,           0             }, /* TLV 71 MULPIv3.0-I24 Annex C.2.2.3 */
 { 522,    "DownstreamServiceFlowReference",    1,      521,    (encode_ushort),         (decode_ushort),         1,           65535         }, /* TLV 71.1 MULPIv3.0-I24 Annex C.2.2.5.1 */
+{ 1549,   "DownstreamAggregateServiceFlowReference", 36, 521,    (encode_ushort),         (decode_ushort),         1,           65535         }, /* TLV 71.36 MULPIv3.0-I24 Annex C.2.2.5.10 */
 { 523,    "ASFQoSProfileName",                 4,      521,    (encode_strzero),        (decode_strzero),        2,           16            }, /* TLV 71.4 MULPIv3.1-I25 Annex C.2.2.9.12 */
 { 1467,   "TrafficPriority",                   7,      521,    (encode_uchar),          (decode_uchar),          0,           7             }, /* TLV 71.7 MULPIv3.1-I25 Annex C.2.2.9.1 */
 { 1468,   "MaxRateSustained",                  8,      521,    (encode_uint),           (decode_uint),           0,           0             }, /* TLV 71.8 MULPIv3.1-I25 Annex C.2.2.9.2.2 */
