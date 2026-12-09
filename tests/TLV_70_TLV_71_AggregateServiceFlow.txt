@@ -14,19 +14,13 @@ QosParamSetType 7;
 UpstreamAggregateServiceFlow
 {
 UpstreamServiceFlowReference 10;
-UpstreamAggregateServiceFlowReference
-{
-GenericTLV TlvCode 1 TlvLength 2 TlvValue 0x0102;
-}
+UpstreamAggregateServiceFlowReference 258;
 UpstreamMESPReference 10;
 }
 DownstreamAggregateServiceFlow
 {
 DownstreamServiceFlowReference 20;
-DownstreamAggregateServiceFlowReference
-{
-GenericTLV TlvCode 1 TlvLength 2 TlvValue 0x0102;
-}
+DownstreamAggregateServiceFlowReference 258;
 DownstreamMESPReference 20;
 }
 }

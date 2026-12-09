@@ -27,10 +27,7 @@ Main
 		}
 		ServiceFlowForbiddenAttributeMask 0x00000000;
 		ServiceFlowAttributeAggregationRuleMask 0x00000000;
-		UpstreamAggregateServiceFlowReference
-		{
-			GenericTLV TlvCode 1 TlvLength 1 TlvValue 0x01;
-		}
+		UpstreamAggregateServiceFlowReference 1;
 		UpstreamMESPReference 2048;
 		AQMEncodings
 		{
