@@ -40,7 +40,7 @@ jobs:
       - name: Build
         run: |
           ./autogen.sh
-          make -j"$(sysctl -n hw.ncpu)"
+          make
 
       - name: Tests
         run: |

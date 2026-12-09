@@ -35,7 +35,7 @@ jobs:
       - name: Build
         run: |
           ./autogen.sh
-          make -j"$(nproc)"
+          make
 
       - name: Tests
         run: |
