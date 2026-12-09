@@ -24,10 +24,7 @@ MinimumBuffer 0;
 TargetBuffer 0;
 MaximumBuffer 0;
 }
-DownstreamAggregateServiceFlowReference
-{
-GenericTLV TlvCode 1 TlvLength 1 TlvValue 0x01;			
-}
+DownstreamAggregateServiceFlowReference 1;
 DownstreamMESPReference 1;
 AQMEncodings
 {
