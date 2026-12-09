@@ -1,0 +1,61 @@
+name: CI (PR dispatch)
+run-name: CI for PR #${{ inputs.pr }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-pr-${{ github.event.inputs.pr }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - ubuntu-22.04
+          - ubuntu-24.04
+          - ubuntu-26.04
+          - ubuntu-22.04-arm
+          - ubuntu-24.04-arm
+          - ubuntu-26.04-arm
+    uses: ./.github/workflows/_build-linux.yml
+    with:
+      runner: ${{ matrix.runner }}
+      ref: refs/pull/${{ inputs.pr }}/merge
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - macos-15
+          - macos-26
+          - macos-15-intel
+          - macos-26-intel
+    uses: ./.github/workflows/_build-macos.yml
+    with:
+      runner: ${{ matrix.runner }}
+      ref: refs/pull/${{ inputs.pr }}/merge
+
+  cygwin:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - windows-2022
+          - windows-2025
+          - windows-11-arm
+    uses: ./.github/workflows/_build-cygwin.yml
+    with:
+      runner: ${{ matrix.runner }}
+      ref: refs/pull/${{ inputs.pr }}/merge

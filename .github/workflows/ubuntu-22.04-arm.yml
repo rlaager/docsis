@@ -2,7 +2,7 @@ name: Ubuntu 22.04 arm64
 
 on:
   push:
-    branches: ['**']
+    branches: [master]
   pull_request:
   workflow_dispatch:
 

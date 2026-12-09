@@ -6,6 +6,10 @@ on:
       runner:
         required: true
         type: string
+      ref:
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -22,7 +26,9 @@ jobs:
         shell: pwsh
         run: git config --global core.autocrlf input
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Install Cygwin
         uses: cygwin/cygwin-install-action@v7
@@ -72,7 +78,7 @@ jobs:
 
       - name: Upload config.log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: config-log-${{ inputs.runner }}
           path: config.log

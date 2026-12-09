@@ -6,6 +6,10 @@ on:
       runner:
         required: true
         type: string
+      ref:
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -15,7 +19,9 @@ jobs:
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
 
       - name: Install dependencies
         run: |
@@ -45,7 +51,7 @@ jobs:
 
       - name: Upload config.log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: config-log-${{ inputs.runner }}
           path: config.log
