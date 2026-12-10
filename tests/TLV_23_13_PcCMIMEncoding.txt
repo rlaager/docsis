@@ -1,0 +1,16 @@
+Main 
+{
+NetworkAccess 1;
+DsServiceFlow
+{
+DsServiceFlowRef 1;
+QosParamSetType 7;
+}
+DsPacketClass
+{
+ServiceFlowRef 1;
+ClassifierRef 1;
+RulePriority 1;
+PcCMIMEncoding 0x01020304;
+}
+}
