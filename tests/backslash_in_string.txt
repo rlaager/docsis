@@ -1,0 +1,6 @@
+Main
+{
+	SwUpgradeFilename "cisco\cm-v2.0.0.bin";
+	SnmpMibObject sysName.0 String "device\name";
+	SwUpgradeServer 10.1.1.1;
+}
