@@ -32,33 +32,74 @@ EOF
 grep -e "^{" ../src/docsis_symtable.h \
 	| grep -v "\"/\*" \
 	| grep -v "decode_md5" \
-	| awk '{print $5 "_" $3 " " $7 " " $8 " " $9}' \
-	| sed 's/\"//g' \
-	| sed 's/^0,_//g' \
-	| sed 's/^[0-9]*,_/\&nbsp\;\&nbsp\;\&nbsp\;\&nbsp\;/g' \
-	| sed 's/\decode_//g' \
-	| sed 's/\ //g' | tr -s "\(\)" "%%" \
-	| sed 's/^/<tr><td><b>/g' \
-	| sed 's/,\%/<\/b><\/td><td>/g' \
-	| sed 's/%,/<\/td><td>/g' \
-	| sed 's/,/-/g' \
-	| sed 's/$/<\/td><\/tr>/g'\
-	| sed 's/uchar/Unsigned Integer/g' \
-	| sed 's/uint/Unsigned Integer/g' \
-	| sed 's/ushort_list/Unsigned Integer List - comma separated/g' \
-	| sed 's/ushort/Unsigned Integer/g' \
-	| sed 's/0xFFFFFFFF/4294967296/g' \
-	| sed 's/ip/IP address/g' \
-	| sed 's/ether/Ethernet MAC address/g' \
-	| sed 's/ethermask/Ethernet MAC address mask/g' \
-	| sed 's/hexstr/Hexadecimal characters/g' \
-	| sed 's/string/String - double quote delimited/g' \
-	| sed 's/strzero/String - double quote delimited/g' \
-	| sed 's/aggregate/Aggregate/g' \
-	| sed 's/vspecific/Aggregate/g' \
-	| sed 's/oid/SNMP Object Identifier - numeric/g' \
-	| sed 's/snmp_wd/SNMP Write Control - OID, value/g' \
-	| sed 's/snmp_object/SNMP MIB Object- OID, Type, Value/g' \
-	| sed 's/0-0/Not Applicable/g' >> $1
+	| awk '
+		BEGIN {
+			# Map the internal decoder names to human-readable types.
+			type["uchar"]           = "Unsigned Integer"
+			type["uint"]            = "Unsigned Integer"
+			type["uint24"]          = "Unsigned Integer"
+			type["ushort"]          = "Unsigned Integer"
+			type["ushort_list"]     = "Unsigned Integer List - comma separated"
+			type["char_list"]       = "Unsigned Integer List - comma separated"
+			type["ip"]              = "IP address"
+			type["ip_list"]         = "IP address List - comma separated"
+			type["ip6"]             = "IPv6 address"
+			type["ip6_list"]        = "IPv6 address List - comma separated"
+			type["ip6_prefix_list"] = "IPv6 prefix List - comma separated"
+			type["ip_ip6"]          = "IP address (IPv4 or IPv6)"
+			type["char_ip_ip6"]     = "IP address (IPv4 or IPv6)"
+			type["ip_ip6_port"]     = "IP address (IPv4 or IPv6) and port"
+			type["ether"]           = "Ethernet MAC address"
+			type["ethermask"]       = "Ethernet MAC address mask"
+			type["hexstr"]          = "Hexadecimal characters"
+			type["string"]          = "String - double quote delimited"
+			type["strzero"]         = "String - double quote delimited"
+			type["aggregate"]       = "Aggregate"
+			type["vspecific"]       = "Aggregate"
+			type["oid"]             = "SNMP Object Identifier - numeric"
+			type["snmp_wd"]         = "SNMP Write Control - OID, value"
+			type["snmp_object"]     = "SNMP MIB Object- OID, Type, Value"
+			type["lenzero"]         = "No value"
+			type["dual_qtag"]       = "Two 802.1Q VLAN tags"
+			type["special"]         = "Generic TLV"
+		}
+		{
+			# Drop the trailing C comment and split the initializer on
+			# commas: id, "identifier", code, parent, encode, decode,
+			# low limit, high limit.
+			line = $0
+			sub(/\/\*.*/, "", line)
+			split(line, f, ",")
+
+			ident = f[2]
+			gsub(/^[ \t]+|[ \t]+$/, "", ident)
+			gsub(/"/, "", ident)
+
+			parent = f[4]
+			gsub(/[ \t]/, "", parent)
+
+			decode = f[6]
+			gsub(/[ \t()]/, "", decode)
+			sub(/^decode_/, "", decode)
+
+			low = f[7]
+			gsub(/[ \t]/, "", low)
+
+			high = f[8]
+			sub(/}.*/, "", high)
+			gsub(/[ \t]/, "", high)
+
+			range = low "-" high
+			gsub(/0xFFFFFFFF/, "4294967296", range)
+			if (range == "0-0")
+				range = "Not Applicable"
+
+			label = (decode in type) ? type[decode] : decode
+
+			prefix = (parent == "0") ? "" : "&nbsp;&nbsp;&nbsp;&nbsp;"
+			printf "<tr><td><b>%s%s</b></td><td>%s</td><td>%s</td></tr>\n", \
+				prefix, ident, label, range
+		}
+	' >> $1
 
 echo "</table></body></html>" >> $1
